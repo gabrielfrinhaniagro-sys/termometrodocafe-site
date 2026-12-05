@@ -1,4 +1,4 @@
-// Página do cartão do dia: mostra abertura e fechamento com compartilhar, baixar e copiar texto.
+// Página do cartão do dia: mostra abertura, alerta e fechamento com compartilhar, baixar e copiar texto.
 (function () {
   'use strict';
   var box = document.getElementById('cartoes');
@@ -39,7 +39,11 @@
   fetch('/data/cartao.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
     box.textContent = '';
     var tem = false;
-    [['Fechamento', d.fechamento], ['Abertura', d.abertura]].forEach(function (p) { if (p[1] && p[1].imagem) { tem = true; box.appendChild(bloco(p[0], p[1])); } });
+    // Mais recente primeiro: fechamento, alerta do dia e abertura
+    [['Fechamento', d.fechamento], ['Alerta', d.alerta], ['Abertura', d.abertura]]
+      .filter(function (p) { return p[1] && p[1].imagem; })
+      .sort(function (a, b) { return String(b[1].at || '').localeCompare(String(a[1].at || '')); })
+      .forEach(function (p) { tem = true; box.appendChild(bloco(p[0], p[1])); });
     if (!tem) box.appendChild(el('p', { class: 'vazio', text: 'O primeiro cartão sai no próximo dia útil, a partir de 6h30.' }));
   }).catch(function () { box.textContent = 'Não foi possível carregar o cartão agora.'; });
 })();
